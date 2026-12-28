@@ -10,6 +10,8 @@ runs a large model on your own gaming PC.
   temperature, power, VRAM and RAM use, uptime, context size.
 - **Model loaded / busy** binary sensors.
 - **Load / unload buttons**: free the GPU for a game with one press (for example from an automation).
+- **Token totals**: input, output and cache tokens accumulated since the integration started counting (persisted
+  across Home Assistant and Strata restarts), plus a **Reset token totals** button that zeroes them.
 
 Everything stays on your network.
 
@@ -42,6 +44,9 @@ after Strata was idle can take a while if the model has to be loaded.
 ## Notes
 
 - Strata answers one request at a time; others wait their turn (see the *Queued requests* sensor).
+- Token totals come from `/metrics` (`totals`). Strata's own counters start at zero again when the server restarts, so
+  the integration adds up the differences and keeps the sums in its storage. The *Reset token totals* button zeroes
+  these sums.
 - *Load model* / *Unload model* return an error while a request is running.
 - Sensors use `/v1/status` and `/metrics`. GPU/RAM sensors are empty if Strata has no hardware telemetry.
 - To change the server address, port, HTTPS setting or API key later, open the integration's menu and choose **Reconfigure**.

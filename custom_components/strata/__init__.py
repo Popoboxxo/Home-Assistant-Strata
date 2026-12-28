@@ -16,6 +16,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .api import StrataAuthError, StrataClient, StrataError
 from .const import CONF_API_KEY, CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, DOMAIN
+from .usage_totals import TokenTotals
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -56,6 +57,7 @@ class StrataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ),
         )
         self.client = client
+        self.token_totals = TokenTotals(hass, entry.entry_id)
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
@@ -71,7 +73,20 @@ class StrataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except StrataError:
             # /metrics is optional: older servers do not have it.
             metrics = {}
-        return {"status": status, "metrics": metrics}
+        totals = metrics.get("totals") if isinstance(metrics, dict) else None
+        await self.token_totals.async_add(totals)
+        return {
+            "status": status,
+            "metrics": metrics,
+            "token_totals": self.token_totals.values,
+        }
+
+    async def async_reset_token_totals(self) -> None:
+        """Zero the accumulated token totals and refresh the sensors."""
+        metrics = (self.data or {}).get("metrics")
+        totals = metrics.get("totals") if isinstance(metrics, dict) else None
+        await self.token_totals.async_reset(totals)
+        await self.async_request_refresh()
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: StrataConfigEntry) -> bool:
@@ -103,3 +118,8 @@ async def _async_update_listener(hass: HomeAssistant, entry: StrataConfigEntry) 
 
 async def async_unload_entry(hass: HomeAssistant, entry: StrataConfigEntry) -> bool:
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: StrataConfigEntry) -> None:
+    """Remove the stored token totals when a config entry is deleted."""
+    await TokenTotals(hass, entry.entry_id).async_remove()
