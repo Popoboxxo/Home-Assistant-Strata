@@ -1,6 +1,7 @@
 {
   "domain": "strata",
   "name": "Strata",
+  "categories": ["ai_voice.voice_assistants"],
   "codeowners": ["@tiandeklerk"],
   "config_flow": true,
   "dependencies": ["conversation"],
@@ -9,5 +10,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/tiandeklerk/Home-Assistant-Strata/issues",
   "requirements": ["voluptuous-openapi>=0.1.0"],
-  "version": "0.1.1"
+  "version": "0.2.0"
 }
