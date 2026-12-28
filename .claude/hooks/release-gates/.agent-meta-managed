@@ -1,5 +1,0 @@
-action-pin-validation.sh
-artifact-freshness.sh
-docker-image-scan.sh
-release-migration-test-gate.sh
-scenario-suite.sh

@@ -30,3 +30,8 @@ CLAUDE.personal.md
 agent-meta.config.yaml.local
 sync.log
 # --- end agent-meta managed ---
+
+# --- lokal: generierte Agenten-Verzeichnisse (agent-meta sync.py erzeugt sie; nicht committen, ha-go-gauge-Muster) ---
+.claude/
+.opencode/
+# --- ende lokal ---

@@ -28,17 +28,9 @@ external-skills:
     enabled: false
 gitignore:
   generated: true
-  exceptions:
-    - ".claude/agents/"
-    - ".claude/rules/"
-    - ".claude/hooks/"
-    - ".claude/commands/"
-    - ".claude/skills/"
-    - ".claude/pipeline-details/"
-    - ".opencode/agents/"
-    - ".opencode/commands/"
-    - ".opencode/skills/"
-    - ".opencode/pipeline-details/"
+  # exceptions bewusst leer: die generierten Provider-Verzeichnisse .claude/ und .opencode/
+  # werden nicht getrackt (sync.py erzeugt sie neu). Ignore-Regel liegt lokal im Sync-festen
+  # Overlay-Block der .gitignore (ha-go-gauge-Muster, custom_entries).
 project:
   name: Home-Assistant-Strata
   prefix: hst
