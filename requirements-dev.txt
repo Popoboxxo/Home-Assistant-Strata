@@ -1,0 +1,5 @@
+# Development and test dependencies for the Strata integration.
+# Runtime dependencies are declared in custom_components/strata/manifest.json.
+pytest-homeassistant-custom-component
+voluptuous-openapi>=0.1.0
+ruff
