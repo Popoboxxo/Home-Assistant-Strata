@@ -10,12 +10,24 @@ from custom_components.strata.const import DOMAIN
 
 BASE = "http://10.0.0.5:8080"
 STATUS = {
-    "service": "strata", "model": "qwen", "loaded": True, "engine": "0.1.36",
-    "uptime_s": 120, "context": {"native": 131072},
+    "service": "strata",
+    "model": "qwen",
+    "loaded": True,
+    "engine": "0.1.36",
+    "uptime_s": 120,
+    "context": {"native": 131072},
     "activity": {"requests": 7, "in_flight": 0},
     "last_timings": {"predicted_per_second": 55.5, "prompt_per_second": 1600.0},
-    "machine": {"gpu": {"name": "RTX", "used_mib": 11000, "util_pct": 80, "temp_c": 61, "power_w": 200},
-                "ram": {"used_gib": 40.2, "total_gib": 64}},
+    "machine": {
+        "gpu": {
+            "name": "RTX",
+            "used_mib": 11000,
+            "util_pct": 80,
+            "temp_c": 61,
+            "power_w": 200,
+        },
+        "ram": {"used_gib": 40.2, "total_gib": 64},
+    },
 }
 METRICS = {"live": {"state": "idle", "queued": 0}}
 
@@ -28,7 +40,9 @@ def _mock(aioclient_mock):
 
 async def test_flow_and_entities(hass: HomeAssistant, aioclient_mock) -> None:
     _mock(aioclient_mock)
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "user"}
+    )
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_HOST: "10.0.0.5", CONF_PORT: 8080}
     )
@@ -42,8 +56,11 @@ async def test_flow_and_entities(hass: HomeAssistant, aioclient_mock) -> None:
 
 async def test_cannot_connect(hass: HomeAssistant, aioclient_mock) -> None:
     import aiohttp
+
     aioclient_mock.get(f"{BASE}/health", exc=aiohttp.ClientError)
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": "user"}
+    )
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_HOST: "10.0.0.5", CONF_PORT: 8080}
     )
@@ -54,14 +71,25 @@ async def test_conversation(hass: HomeAssistant, aioclient_mock) -> None:
     _mock(aioclient_mock)
     aioclient_mock.post(
         f"{BASE}/v1/chat/completions",
-        json={"choices": [{"message": {"role": "assistant", "content": "<think>hm</think>Hello!"}}]},
+        json={
+            "choices": [
+                {"message": {"role": "assistant", "content": "<think>hm</think>Hello!"}}
+            ]
+        },
     )
-    entry = MockConfigEntry(domain=DOMAIN, data={CONF_HOST: "10.0.0.5", CONF_PORT: 8080}, title="Strata (10.0.0.5)")
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_HOST: "10.0.0.5", CONF_PORT: 8080},
+        title="Strata (10.0.0.5)",
+    )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     result = await conversation.async_converse(
-        hass, "hi", None, Context(),
+        hass,
+        "hi",
+        None,
+        Context(),
         agent_id="conversation.strata_10_0_0_5",
     )
     assert result.response.speech["plain"]["speech"] == "Hello!"

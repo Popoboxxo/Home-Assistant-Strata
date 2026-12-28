@@ -31,7 +31,9 @@ class _StrataButton(StrataEntity, ButtonEntity):
         try:
             await getattr(self._client, self._action)()
         except StrataError as err:
-            raise HomeAssistantError(f"Strata could not {self._action} the model: {err}") from err
+            raise HomeAssistantError(
+                f"Strata could not {self._action} the model: {err}"
+            ) from err
         await self.coordinator.async_request_refresh()
 
 
