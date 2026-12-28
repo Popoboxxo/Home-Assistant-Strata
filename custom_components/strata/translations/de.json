@@ -70,6 +70,9 @@
       },
       "unload": {
         "name": "Modell entladen"
+      },
+      "reset_tokens": {
+        "name": "Token-Zähler zurücksetzen"
       }
     },
     "sensor": {
@@ -117,6 +120,15 @@
       },
       "ram_used": {
         "name": "RAM-Belegung"
+      },
+      "total_input_tokens": {
+        "name": "Eingabe-Tokens gesamt"
+      },
+      "total_output_tokens": {
+        "name": "Ausgabe-Tokens gesamt"
+      },
+      "total_cache_tokens": {
+        "name": "Cache-Tokens gesamt"
       }
     }
   }

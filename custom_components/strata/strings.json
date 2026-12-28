@@ -70,6 +70,9 @@
       },
       "unload": {
         "name": "Unload model"
+      },
+      "reset_tokens": {
+        "name": "Reset token totals"
       }
     },
     "sensor": {
@@ -117,6 +120,15 @@
       },
       "ram_used": {
         "name": "RAM used"
+      },
+      "total_input_tokens": {
+        "name": "Total input tokens"
+      },
+      "total_output_tokens": {
+        "name": "Total output tokens"
+      },
+      "total_cache_tokens": {
+        "name": "Total cache tokens"
       }
     }
   }

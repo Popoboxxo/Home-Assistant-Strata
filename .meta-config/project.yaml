@@ -89,6 +89,7 @@ variables:
       binary_sensor.py   # Modell geladen / busy
       button.py          # Modell laden / entladen
       entity.py          # Basis-Entity (unique_id, device_info)
+      token_totals.py    # persistente Token-Summen aus /metrics totals (Input/Output/Cache), Reset
       const.py
       manifest.json
       strings.json

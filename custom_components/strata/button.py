@@ -17,7 +17,13 @@ async def async_setup_entry(
     entry: StrataConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    async_add_entities([StrataLoadButton(entry), StrataUnloadButton(entry)])
+    async_add_entities(
+        [
+            StrataLoadButton(entry),
+            StrataUnloadButton(entry),
+            StrataResetTokensButton(entry),
+        ]
+    )
 
 
 class _StrataButton(StrataEntity, ButtonEntity):
@@ -45,3 +51,16 @@ class StrataLoadButton(_StrataButton):
 class StrataUnloadButton(_StrataButton):
     _action = "unload"
     _attr_translation_key = "unload"
+
+
+class StrataResetTokensButton(StrataEntity, ButtonEntity):
+    """Zero the accumulated token totals."""
+
+    _attr_translation_key = "reset_tokens"
+    _attr_icon = "mdi:counter"
+
+    def __init__(self, entry: StrataConfigEntry) -> None:
+        super().__init__(entry, "reset_tokens")
+
+    async def async_press(self) -> None:
+        await self.coordinator.async_reset_token_totals()

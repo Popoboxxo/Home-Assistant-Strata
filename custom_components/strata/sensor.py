@@ -141,6 +141,30 @@ SENSORS: tuple[StrataSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: _machine(d, "ram", "used_gib"),
     ),
+    StrataSensorDescription(
+        key="total_input_tokens",
+        translation_key="total_input_tokens",
+        native_unit_of_measurement="tokens",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        icon="mdi:import",
+        value_fn=lambda d: (d.get("token_totals") or {}).get("input"),
+    ),
+    StrataSensorDescription(
+        key="total_output_tokens",
+        translation_key="total_output_tokens",
+        native_unit_of_measurement="tokens",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        icon="mdi:export",
+        value_fn=lambda d: (d.get("token_totals") or {}).get("output"),
+    ),
+    StrataSensorDescription(
+        key="total_cache_tokens",
+        translation_key="total_cache_tokens",
+        native_unit_of_measurement="tokens",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        icon="mdi:cached",
+        value_fn=lambda d: (d.get("token_totals") or {}).get("cache"),
+    ),
 )
 
 
