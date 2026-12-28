@@ -1,8 +1,8 @@
 {
   "domain": "strata",
   "name": "Strata",
-  "codeowners": ["@tiandeklerk"],
   "categories": ["ai_voice.voice_assistants"],
+  "codeowners": ["@tiandeklerk"],
   "config_flow": true,
   "dependencies": ["conversation"],
   "documentation": "https://github.com/tiandeklerk/Home-Assistant-Strata",
