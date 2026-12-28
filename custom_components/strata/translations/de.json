@@ -1,0 +1,123 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit Strata verbinden",
+        "description": "Strata läuft auf deinem PC. Damit Home Assistant es erreichen kann, starte es mit `--host 0.0.0.0` (und einem API-Schlüssel).",
+        "data": {
+          "host": "Host oder IP-Adresse",
+          "port": "Port",
+          "api_key": "API-Schlüssel (falls gesetzt)",
+          "ssl": "HTTPS verwenden"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Strata benötigt einen neuen API-Schlüssel",
+        "data": {
+          "api_key": "API-Schlüssel"
+        }
+      },
+      "reconfigure": {
+        "title": "Strata neu konfigurieren",
+        "description": "Serveradresse, Port, HTTPS oder API-Schlüssel ändern. Lass den API-Schlüssel leer, um den gespeicherten zu behalten.",
+        "data": {
+          "host": "Host oder IP-Adresse",
+          "port": "Port",
+          "api_key": "API-Schlüssel (leer lassen, um den gespeicherten zu behalten)",
+          "ssl": "HTTPS verwenden"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Strata ist nicht erreichbar. Prüfe Adresse, Port und ob Strata mit --host 0.0.0.0 gestartet wurde.",
+      "invalid_auth": "Der API-Schlüssel fehlt oder ist falsch.",
+      "not_strata": "Dieser Server sieht nicht wie Strata aus.",
+      "unknown": "Unerwarteter Fehler."
+    },
+    "abort": {
+      "already_configured": "Dieser Strata-Server ist bereits eingerichtet.",
+      "reauth_successful": "Der API-Schlüssel wurde aktualisiert.",
+      "reconfigure_successful": "Die Strata-Einstellungen wurden aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Strata-Optionen",
+        "data": {
+          "prompt": "Anweisungen",
+          "llm_hass_api": "Home Assistant steuern",
+          "max_tokens": "Maximale Antwortlänge (Tokens)",
+          "temperature": "Temperatur",
+          "max_tool_iterations": "Maximale Tool-Aufrufrunden",
+          "scan_interval": "Statusaktualisierung (Sekunden)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "loaded": {
+        "name": "Modell geladen"
+      },
+      "busy": {
+        "name": "Beschäftigt"
+      }
+    },
+    "button": {
+      "load": {
+        "name": "Modell laden"
+      },
+      "unload": {
+        "name": "Modell entladen"
+      }
+    },
+    "sensor": {
+      "state": {
+        "name": "Status",
+        "state": {
+          "unloaded": "Entladen",
+          "idle": "Bereit",
+          "reading": "Liest Eingabe",
+          "generating": "Schreibt Antwort"
+        }
+      },
+      "model": {
+        "name": "Modell"
+      },
+      "tokens_per_second": {
+        "name": "Antwortgeschwindigkeit"
+      },
+      "prompt_tokens_per_second": {
+        "name": "Eingabegeschwindigkeit"
+      },
+      "requests": {
+        "name": "Anfragen"
+      },
+      "queued": {
+        "name": "Wartende Anfragen"
+      },
+      "context": {
+        "name": "Kontextgröße"
+      },
+      "uptime": {
+        "name": "Laufzeit"
+      },
+      "gpu_utilization": {
+        "name": "GPU-Auslastung"
+      },
+      "gpu_temperature": {
+        "name": "GPU-Temperatur"
+      },
+      "gpu_power": {
+        "name": "GPU-Leistung"
+      },
+      "vram_used": {
+        "name": "VRAM-Belegung"
+      },
+      "ram_used": {
+        "name": "RAM-Belegung"
+      }
+    }
+  }
+}

@@ -13,7 +13,19 @@
       },
       "reauth_confirm": {
         "title": "Strata needs a new API key",
-        "data": { "api_key": "API key" }
+        "data": {
+          "api_key": "API key"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Strata",
+        "description": "Change the server address, port, HTTPS setting or API key. Leave the API key empty to keep the one that is stored.",
+        "data": {
+          "host": "Host or IP address",
+          "port": "Port",
+          "api_key": "API key (leave empty to keep the stored key)",
+          "ssl": "Use HTTPS"
+        }
       }
     },
     "error": {
@@ -24,7 +36,8 @@
     },
     "abort": {
       "already_configured": "This Strata server is already set up.",
-      "reauth_successful": "The API key was updated."
+      "reauth_successful": "The API key was updated.",
+      "reconfigure_successful": "The Strata server settings were updated."
     }
   },
   "options": {
@@ -44,12 +57,20 @@
   },
   "entity": {
     "binary_sensor": {
-      "loaded": { "name": "Model loaded" },
-      "busy": { "name": "Busy" }
+      "loaded": {
+        "name": "Model loaded"
+      },
+      "busy": {
+        "name": "Busy"
+      }
     },
     "button": {
-      "load": { "name": "Load model" },
-      "unload": { "name": "Unload model" }
+      "load": {
+        "name": "Load model"
+      },
+      "unload": {
+        "name": "Unload model"
+      }
     },
     "sensor": {
       "state": {
@@ -61,18 +82,42 @@
           "generating": "Writing answer"
         }
       },
-      "model": { "name": "Model" },
-      "tokens_per_second": { "name": "Answer speed" },
-      "prompt_tokens_per_second": { "name": "Prompt speed" },
-      "requests": { "name": "Requests" },
-      "queued": { "name": "Queued requests" },
-      "context": { "name": "Context size" },
-      "uptime": { "name": "Uptime" },
-      "gpu_utilization": { "name": "GPU utilization" },
-      "gpu_temperature": { "name": "GPU temperature" },
-      "gpu_power": { "name": "GPU power" },
-      "vram_used": { "name": "VRAM used" },
-      "ram_used": { "name": "RAM used" }
+      "model": {
+        "name": "Model"
+      },
+      "tokens_per_second": {
+        "name": "Answer speed"
+      },
+      "prompt_tokens_per_second": {
+        "name": "Prompt speed"
+      },
+      "requests": {
+        "name": "Requests"
+      },
+      "queued": {
+        "name": "Queued requests"
+      },
+      "context": {
+        "name": "Context size"
+      },
+      "uptime": {
+        "name": "Uptime"
+      },
+      "gpu_utilization": {
+        "name": "GPU utilization"
+      },
+      "gpu_temperature": {
+        "name": "GPU temperature"
+      },
+      "gpu_power": {
+        "name": "GPU power"
+      },
+      "vram_used": {
+        "name": "VRAM used"
+      },
+      "ram_used": {
+        "name": "RAM used"
+      }
     }
   }
 }
