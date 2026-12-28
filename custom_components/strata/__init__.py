@@ -16,7 +16,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .api import StrataAuthError, StrataClient, StrataError
 from .const import CONF_API_KEY, CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, DOMAIN
-from .token_totals import TokenTotals
+from .usage_totals import TokenTotals
 
 _LOGGER = logging.getLogger(__name__)
 
