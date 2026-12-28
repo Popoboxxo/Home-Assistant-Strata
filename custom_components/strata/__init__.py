@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from datetime import timedelta
-import logging
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -32,7 +32,7 @@ class StrataData:
     """Runtime data of one config entry."""
 
     client: StrataClient
-    coordinator: "StrataCoordinator"
+    coordinator: StrataCoordinator
 
 
 type StrataConfigEntry = ConfigEntry[StrataData]
@@ -88,7 +88,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: StrataConfigEntry) -> bo
         await coordinator.async_config_entry_first_refresh()
     except ConfigEntryAuthFailed:
         raise
-    except Exception as err:  # noqa: BLE001
+    except Exception as err:
         raise ConfigEntryNotReady(str(err)) from err
 
     entry.runtime_data = StrataData(client=client, coordinator=coordinator)

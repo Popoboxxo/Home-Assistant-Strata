@@ -6,14 +6,13 @@ import json
 import re
 from typing import Any, Literal
 
-from voluptuous_openapi import convert
-
 from homeassistant.components import conversation
 from homeassistant.const import MATCH_ALL
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import intent, llm
+from homeassistant.helpers import llm
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from voluptuous_openapi import convert
 
 from . import StrataConfigEntry
 from .api import StrataError
@@ -96,7 +95,9 @@ class StrataConversationEntity(
         super().__init__(entry, "conversation")
         self.entry = entry
         if entry.options.get(CONF_LLM_HASS_API):
-            self._attr_supported_features = conversation.ConversationEntityFeature.CONTROL
+            self._attr_supported_features = (
+                conversation.ConversationEntityFeature.CONTROL
+            )
 
     @property
     def supported_languages(self) -> list[str] | Literal["*"]:

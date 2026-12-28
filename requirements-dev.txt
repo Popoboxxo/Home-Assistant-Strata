@@ -1,0 +1,12 @@
+# Development and test dependencies for the Strata integration.
+# Runtime dependencies are declared in custom_components/strata/manifest.json.
+# The HA version is pinned through pytest-homeassistant-custom-component
+# (0.13.316 -> homeassistant==2026.2.3). hassil and home-assistant-intents are
+# the requirements of HA's conversation component (from its manifest.json);
+# the test package does not install component requirements, so they are pinned
+# here to the versions that match homeassistant 2026.2.3.
+pytest-homeassistant-custom-component==0.13.316
+hassil==3.5.0
+home-assistant-intents==2026.1.28
+voluptuous-openapi>=0.1.0
+ruff

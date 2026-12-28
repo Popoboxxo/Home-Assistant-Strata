@@ -46,8 +46,9 @@ SENSORS: tuple[StrataSensorDescription, ...] = (
         translation_key="state",
         device_class=SensorDeviceClass.ENUM,
         options=["unloaded", "idle", "reading", "generating"],
-        value_fn=lambda d: _live(d, "state")
-        or ("idle" if d["status"].get("loaded") else "unloaded"),
+        value_fn=lambda d: (
+            _live(d, "state") or ("idle" if d["status"].get("loaded") else "unloaded")
+        ),
     ),
     StrataSensorDescription(
         key="model",
@@ -60,8 +61,10 @@ SENSORS: tuple[StrataSensorDescription, ...] = (
         translation_key="tokens_per_second",
         native_unit_of_measurement="tok/s",
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda d: _live(d, "tok_s")
-        or ((d["status"].get("last_timings") or {}).get("predicted_per_second")),
+        value_fn=lambda d: (
+            _live(d, "tok_s")
+            or ((d["status"].get("last_timings") or {}).get("predicted_per_second"))
+        ),
     ),
     StrataSensorDescription(
         key="prompt_tokens_per_second",
@@ -152,7 +155,9 @@ async def async_setup_entry(
 class StrataSensor(StrataEntity, SensorEntity):
     entity_description: StrataSensorDescription
 
-    def __init__(self, entry: StrataConfigEntry, description: StrataSensorDescription) -> None:
+    def __init__(
+        self, entry: StrataConfigEntry, description: StrataSensorDescription
+    ) -> None:
         super().__init__(entry, description.key)
         self.entity_description = description
 

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import json as json_module
 from typing import Any
 
@@ -65,13 +64,15 @@ class StrataClient:
                 if resp.status in (409, 503):
                     raise StrataBusyError(await resp.text())
                 if resp.status >= 400:
-                    raise StrataError(f"HTTP {resp.status}: {(await resp.text())[:300]}")
+                    raise StrataError(
+                        f"HTTP {resp.status}: {(await resp.text())[:300]}"
+                    )
                 text = await resp.text()
                 try:
                     return json_module.loads(text)
                 except ValueError:
                     return text
-        except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+        except (TimeoutError, aiohttp.ClientError) as err:
             raise StrataConnectionError(str(err) or type(err).__name__) from err
 
     async def health(self) -> dict[str, Any]:

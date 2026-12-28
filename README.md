@@ -1,10 +1,12 @@
 # Strata for Home Assistant
 
+> **🧪 Experimental fork.** This is a fork of [**tiandeklerk/Home-Assistant-Strata**](https://github.com/tiandeklerk/Home-Assistant-Strata), the original integration for the local [Strata](https://github.com/Niko1221/Strata) LLM server. This fork is used to experiment with improvements and custom extensions. Changes that are generally useful are intended to flow back to the original author via pull requests — upstream contributions and re-integration are explicitly welcome.
+
 A [HACS](https://hacs.xyz) custom integration for [Strata](https://github.com/Niko1221/Strata), the local LLM server that
 runs a large model on your own gaming PC.
 
 - **Assist conversation agent**: use Strata as the brain of your voice assistant, optionally with control of your devices.
-- **Status sensors**: state (idle / reading / writing / unloaded), answer and prompt speed, requests, queue, GPU load,
+- **Status sensors**: state (unloaded / idle / reading / generating), answer and prompt speed, requests, queue, GPU load,
   temperature, power, VRAM and RAM use, uptime, context size.
 - **Model loaded / busy** binary sensors.
 - **Load / unload buttons**: free the GPU for a game with one press (for example from an automation).
@@ -13,7 +15,9 @@ Everything stays on your network.
 
 ## Install
 
-1. HACS → ⋮ → **Custom repositories** → add `https://github.com/tiandklerk/Home-Assistant-Strata`, type **Integration**.
+1. HACS → ⋮ → **Custom repositories** → add the repository URL below, type **Integration**:
+   - this experimental fork: `https://github.com/Popoboxxo/Home-Assistant-Strata`
+   - original, stable version: `https://github.com/tiandeklerk/Home-Assistant-Strata`
 2. Install **Strata**, restart Home Assistant.
 3. **Settings → Devices & services → Add integration → Strata**.
 
@@ -40,3 +44,4 @@ after Strata was idle can take a while if the model has to be loaded.
 - Strata answers one request at a time; others wait their turn (see the *Queued requests* sensor).
 - *Load model* / *Unload model* return an error while a request is running.
 - Sensors use `/v1/status` and `/metrics`. GPU/RAM sensors are empty if Strata has no hardware telemetry.
+- To change the server address, port, HTTPS setting or API key later, open the integration's menu and choose **Reconfigure**.
