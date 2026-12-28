@@ -1,0 +1,183 @@
+agent-meta-version: "2.0.0-beta.20"
+ai-providers:
+- Claude
+- Opencode
+platforms:
+- hacs
+dod-preset: standard
+dod:
+  tests-required: true
+max-parallel-agents: 2
+speech-mode: full
+hooks:
+  dod-push-check:
+    enabled: false
+pipeline-details-dir: .claude/pipeline-details
+context_file:
+  allow-external-artifacts:
+    - .claude/agent-meta-state.json
+    - .claude/platform-config.yaml
+    - .opencode/agent-meta-state.json
+external-tools:
+  artifacts:
+    - .claude/agent-meta-state.json
+    - .claude/platform-config.yaml
+    - .opencode/agent-meta-state.json
+external-skills:
+  awesome-claude-code:
+    enabled: false
+gitignore:
+  generated: true
+  exceptions:
+    - ".claude/agents/"
+    - ".claude/rules/"
+    - ".claude/hooks/"
+    - ".claude/commands/"
+    - ".claude/skills/"
+    - ".claude/pipeline-details/"
+    - ".opencode/agents/"
+    - ".opencode/commands/"
+    - ".opencode/skills/"
+    - ".opencode/pipeline-details/"
+project:
+  name: Home-Assistant-Strata
+  prefix: hst
+  short: strata
+provider-options:
+  Claude: {}
+  Opencode: {}
+variables:
+  PROJECT_NAME: Home-Assistant-Strata
+  PROJECT_DESCRIPTION: HACS Custom Integration fuer den lokalen LLM-Server Strata - Assist Conversation Agent, Status-/Hardware-Sensoren und Modell-Lade-/Entlade-Buttons, komplett im LAN.
+  PROJECT_GOAL: Strata als lokalen Voice-/Chat-Agenten in Home Assistant nutzbar machen, mit Live-Telemetrie (GPU/VRAM/RAM, Queue, Tokens/s) und GPU-Laststeuerung (Modell laden/entladen).
+  PLATFORM: Home Assistant Custom Integration (HACS)
+  RUNTIME: Home Assistant Core (Python)
+  LANGUAGE: Python 3
+  PROJECT_LANGUAGES: Python
+  COMMUNICATION_LANGUAGE: Deutsch
+  USER_INPUT_LANGUAGE: Deutsch
+  DOCS_LANGUAGE: Englisch
+  INTERNAL_DOCS_LANGUAGE: Deutsch
+  CODE_LANGUAGE: Englisch
+  AGENT_META_REPO: Popoboxxo/agent-meta
+  GIT_PLATFORM: GitHub
+  GIT_REMOTE_URL: https://github.com/Popoboxxo/Home-Assistant-Strata
+  GIT_MAIN_BRANCH: main
+  SYSTEM_DEPENDENCIES: |
+    - homeassistant: custom_components integration (domain `strata`)
+    - pytest + pytest-homeassistant-custom-component im isolierten Env `/opt/data/ha-workspace/envs/ha-strata`
+    - Test-Stack Pins in `requirements-dev.txt` (hassil / home-assistant-intents aus der HA-conversation-Komponente)
+  SYSTEM_URLS: |
+    - Upstream-Original: https://github.com/tiandeklerk/Home-Assistant-Strata
+    - Strata-Server: https://github.com/Niko1221/Strata (live im LAN; Host und Key in `~/.hermes/.env`, nie im Repo)
+  BUILD_COMMAND: (kein Build - reine Python/HACS-Integration)
+  TEST_COMMAND: /opt/data/ha-workspace/envs/ha-strata/bin/python -m pytest -q
+  DEV_COMMANDS: |
+    /opt/data/ha-workspace/envs/ha-strata/bin/python -m ruff check custom_components tests
+    /opt/data/ha-workspace/envs/ha-strata/bin/python -m ruff format --check custom_components tests
+    /opt/data/ha-workspace/envs/ha-strata/bin/python -m pytest -q
+  DEV_STACK_START: (kein Dev-Stack - Tests gegen HA-Stubs / isoliertes HA-Test-Env; E2E nur QS/Sandbox)
+  DEV_STACK_RELOAD: ""
+  PROJECT_CONTEXT: |
+    Experimenteller Fork von tiandeklerk/Home-Assistant-Strata (Original-Autor tiandeklerk,
+    kanonischer Name tiandeklerk; alte Links tiandklerk leiten per GitHub-Redirect um). Ziel:
+    eigene Erweiterungen ausprobieren; allgemein nuetzliche Aenderungen sollen als PR an den
+    Upstream zurueckfliessen (Rueckintegration ausdruecklich gewuenscht). Ein Config-Entry = ein
+    Strata-Server (host/port/api_key/ssl); der DataUpdateCoordinator pollt `/v1/status` und
+    `/metrics`, der Conversation-Agent nutzt `/v1/chat/completions` im OpenAI-Format mit
+    Tool-Calls. Strata beantwortet Anfragen seriell; mehrere Server-Slots auf Ports 8080-8085,
+    es laeuft immer nur einer.
+  PROJECT_STRUCTURE: |
+    custom_components/strata/
+      __init__.py        # Setup, StrataCoordinator, runtime_data, PLATFORMS
+      api.py             # StrataClient: Bearer-Key, /health, /v1/status, /metrics, chat, load/unload
+      config_flow.py     # User/Reauth/Reconfigure/Options Flow, Passwort-Selector
+      conversation.py    # ConversationEntity + AbstractConversationAgent, ChatLog, Tool-Loop
+      sensor.py          # Status-, Token-, Queue-, GPU-/RAM-Sensoren
+      binary_sensor.py   # Modell geladen / busy
+      button.py          # Modell laden / entladen
+      entity.py          # Basis-Entity (unique_id, device_info)
+      const.py
+      manifest.json
+      strings.json
+      translations/en.json, translations/de.json
+      brand/icon.png
+    tests/               # pytest_homeassistant_custom_component (Smoke, Config-Flow, Uebersetzungen)
+    .github/workflows/validate.yml   # Jobs: Tests & lint, hacs, hassfest
+  ENTRY_POINT_PATTERN: custom_components/strata/__init__.py - async_setup_entry
+  KEY_PATTERNS: |-
+    - Pro Config-Entry ein StrataClient + DataUpdateCoordinator; unique_id `{entry_id}_{key}` und DeviceInfo ab Entity #1.
+    - Conversation: ChatLog -> Nachrichten/Tools -> `/v1/chat/completions` -> Tool-Calls ueber `chat_log.async_add_assistant_content`, bis keine tool_results mehr offen sind.
+    - Config-Flow: User/Reauth/Reconfigure; API-Key als Passwort-TextSelector; leeres Key-Feld im Reconfigure = gespeicherten Key behalten; Duplikat-Schutz host+port mit Selbst-Ausschluss.
+    - Fehler-Mapping: 401/403 -> ConfigEntryAuthFailed, nicht erreichbar -> ConfigEntryNotReady/UpdateFailed; Buttons werfen HomeAssistantError.
+    - HACS-Default-Kriterien: HACS-Action ohne Ignores gruen (lokales brand/icon.png), hassfest, vollstaendiges GitHub Release, Topics/Issues/Description/Lizenz, kein Core-Domain-Konflikt.
+  ARCHITECTURE: |
+    custom_components/strata/
+      __init__.py / api.py / const.py / entity.py
+      sensor.py / binary_sensor.py / button.py / conversation.py / config_flow.py
+  CODE_CONVENTIONS: |-
+    - Python 3.13, Home-Assistant-Integrationskonventionen (async, DataUpdateCoordinator, runtime_data).
+    - snake_case Module/Funktionen, PascalCase Klassen; Type Hints; keine blockierenden Calls im Event-Loop.
+    - unique_id und device_info ab der ersten Entity; has_entity_name + translation_key; state_class/device_class setzen.
+    - Keine Secrets in Logs, State-Attributen, Exceptions, Diagnostics oder Git.
+  CODE_QUALITY_RULES: |-
+    - Ruff check + format muessen gruen sein; keine ungenutzten Imports.
+    - Neue/geaenderte Logik mit pytest_homeassistant_custom_component-Tests absichern.
+    - Nach jedem Schreibzugriff (Button/Flow) Coordinator-Refresh triggern.
+  EXTRA_DONTS: |-
+    - Agent-meta-generierte Dateien (AGENTS.md, CLAUDE.md, .claude/, .opencode/) nicht manuell bearbeiten - sie werden bei jedem Sync neu erzeugt; projekt-eigene Infos in .meta-config/project.yaml oder docs/ ablegen.
+    - Nie direkt auf main committen/pushen - Feature-Branch + PR.
+    - Keine Secrets oder API-Tokens committen; keine Rollbacks (forward-fixen); keine Loeschungen ohne Freigabe.
+    - E2E/Tests nur QS/Sandbox, nie PROD; am Live-Strata nur lesende Status-/Metrics-Abfragen ohne Ansage.
+  PIPELINE_DETAILS_DIR: .claude/pipeline-details
+  ROLE: (wird pro Agent gesetzt)
+  TESTER_SNIPPETS_PATH: ""
+  DEVELOPER_SNIPPETS_PATH: ""
+  TEST_COMMANDS: /opt/data/ha-workspace/envs/ha-strata/bin/python -m pytest -q
+  BUILD_COMMANDS: (kein Build)
+  REQ_CATEGORIES: |-
+    - Assist/Conversation Agent und Tool-Calling
+    - Status-/Hardware-Sensoren und Binary-Sensoren
+    - Modell-Lifecycle-Buttons (laden/entladen)
+    - Config Flow, Reauth, Reconfigure, Options
+    - HACS/CI, Uebersetzungen, Doku
+  SERVICE_NAME: strata
+  CONTAINER_NAME: home-assistant-strata-dev
+  PRIMARY_PORT: ""
+  EXTRA_PORTS: ""
+  DOCKER_STACKS_OVERVIEW: ""
+  EXTRA_VOLUMES: ""
+  EXTRA_VOLUME_DEFINITIONS: ""
+  EXTRA_ENV_VARS: ""
+  EXTRA_STARTUP_INFO: ""
+  HOST_LAN_IP: ""
+  PRIMARY_IMAGE_TAG: ""
+  PLUGIN_DIR_NAME: strata
+  BUILD_OUTPUT: custom_components/strata/ (direkt via HACS installiert)
+  ARTIFACT_ZIP_CMD: ""
+  ARTIFACT_TAR_CMD: ""
+  GH_ASSETS: ""
+  REQUIRED_BINARIES_SECTION: Keine externen Binaries erforderlich.
+  BINARY_INSTALL_STEPS: ""
+  REQUIRED_BINARY_NAMES: (keine)
+  BUILD_SYSTEM_NOTES: HACS installiert custom_components/strata direkt; Test-Env isoliert unter /opt/data/ha-workspace/envs/ha-strata (homeassistant + pytest-homeassistant-custom-component + conversation-Pins).
+  VERSION_DIST_BEHAVIOUR: |
+    Version wird in custom_components/strata/manifest.json gepflegt, getaggt (vX.Y.Z) und als echtes GitHub Release veroeffentlicht.
+rules-preset: default
+tier-preset: Normal
+conventions-preset: default
+se-focus: false
+debug-mode: false
+allow-committed-secrets: false
+model-inherit-main-chat:
+  Claude: true
+  Opencode: true
+repo_containment:
+  enabled: true
+  tmp-sink:
+    enabled: true
+    path: .tmp
+    gitignore: true
+    cleanup: manual
+# Issue #1609 (D3): the single project opt-in for the additive hot-write of missing provider catalog models into the project opencode.json(c). Default false -- without it no catalog model key is ever written. Only providers that declare 'catalog-write-target' in config/ai-providers.yaml are affected; existing keys are never removed or reformatted (manual rollback).
+model-catalog-hotload: false
