@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
@@ -15,7 +16,16 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import StrataAuthError, StrataClient, StrataError
-from .const import CONF_API_KEY, CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, DOMAIN
+from .const import (
+    CONF_API_KEY,
+    CONF_HARDWARE_SCAN_INTERVAL,
+    CONF_LIVE_SCAN_INTERVAL,
+    CONF_SCAN_INTERVAL,
+    DEFAULT_HARDWARE_SCAN_INTERVAL,
+    DEFAULT_LIVE_SCAN_INTERVAL,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+)
 from .usage_totals import TokenTotals
 
 _LOGGER = logging.getLogger(__name__)
@@ -40,21 +50,57 @@ type StrataConfigEntry = ConfigEntry[StrataData]
 
 
 class StrataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
-    """Poll /v1/status and /metrics."""
+    """Poll /v1/status and /metrics.
+
+    A single poll fetches everything, but different sensor groups can be
+    refreshed at different cadences: the coordinator polls at the fastest
+    configured interval and only commits a group's values when its own interval
+    has elapsed (gating). When all three intervals are equal (the default) no
+    gating happens and every poll updates every sensor, preserving the original
+    behaviour.
+    """
 
     config_entry: StrataConfigEntry
 
     def __init__(
         self, hass: HomeAssistant, entry: StrataConfigEntry, client: StrataClient
     ) -> None:
+        self._core_interval = max(
+            1, int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
+        )
+        self._live_interval = max(
+            1,
+            int(entry.options.get(CONF_LIVE_SCAN_INTERVAL, DEFAULT_LIVE_SCAN_INTERVAL)),
+        )
+        self._hw_interval = max(
+            1,
+            int(
+                entry.options.get(
+                    CONF_HARDWARE_SCAN_INTERVAL, DEFAULT_HARDWARE_SCAN_INTERVAL
+                )
+            ),
+        )
+        # Gating only when the intervals actually differ.
+        self._gating = not (
+            self._core_interval == self._live_interval == self._hw_interval
+        )
+        self._last_core: float | None = None
+        self._last_live: float | None = None
+        self._last_hw: float | None = None
+        self._core_status: dict[str, Any] = {}
+        self._core_metrics: dict[str, Any] = {}
+        self._live_metrics: dict[str, Any] | None = None
+        self._hw_machine: Any = None
+        self._hw_hardware: Any = None
+        self._hw_hardware_static: Any = None
+
+        poll_interval = min(self._core_interval, self._live_interval, self._hw_interval)
         super().__init__(
             hass,
             _LOGGER,
             config_entry=entry,
             name=DOMAIN,
-            update_interval=timedelta(
-                seconds=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
-            ),
+            update_interval=timedelta(seconds=poll_interval),
         )
         self.client = client
         self.token_totals = TokenTotals(hass, entry.entry_id)
@@ -73,11 +119,73 @@ class StrataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except StrataError:
             # /metrics is optional: older servers do not have it.
             metrics = {}
+
+        # Token totals are accumulated on every poll, regardless of gating.
         totals = metrics.get("totals") if isinstance(metrics, dict) else None
         await self.token_totals.async_add(totals)
+
+        now = time.monotonic()
+        status = status if isinstance(status, dict) else {}
+        metrics = metrics if isinstance(metrics, dict) else {}
+
+        if (
+            not self._gating
+            or self._last_core is None
+            or now - self._last_core >= self._core_interval
+        ):
+            self._core_status = {k: v for k, v in status.items() if k != "machine"}
+            self._core_metrics = {}
+            for key in (
+                "totals",
+                "requests",
+                "requests_kept",
+                "activity",
+                "context",
+                "last_timings",
+                "engine",
+                "conversation_cache",
+                "time",
+            ):
+                if key in metrics:
+                    self._core_metrics[key] = metrics[key]
+            self._last_core = now
+
+        if (
+            not self._gating
+            or self._last_live is None
+            or now - self._last_live >= self._live_interval
+        ):
+            if "live" in metrics:
+                self._live_metrics = metrics.get("live")
+            self._last_live = now
+
+        if (
+            not self._gating
+            or self._last_hw is None
+            or now - self._last_hw >= self._hw_interval
+        ):
+            self._hw_machine = status.get("machine")
+            if "hardware" in metrics:
+                self._hw_hardware = metrics.get("hardware")
+            if "hardware_static" in metrics:
+                self._hw_hardware_static = metrics.get("hardware_static")
+            self._last_hw = now
+
+        committed_status = dict(self._core_status)
+        if self._hw_machine is not None:
+            committed_status["machine"] = self._hw_machine
+
+        committed_metrics = dict(self._core_metrics)
+        if self._live_metrics is not None:
+            committed_metrics["live"] = self._live_metrics
+        if self._hw_hardware is not None:
+            committed_metrics["hardware"] = self._hw_hardware
+        if self._hw_hardware_static is not None:
+            committed_metrics["hardware_static"] = self._hw_hardware_static
+
         return {
-            "status": status,
-            "metrics": metrics,
+            "status": committed_status,
+            "metrics": committed_metrics,
             "token_totals": self.token_totals.values,
         }
 

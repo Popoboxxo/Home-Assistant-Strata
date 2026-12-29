@@ -50,7 +50,9 @@
           "max_tokens": "Maximale Antwortlänge (Tokens)",
           "temperature": "Temperatur",
           "max_tool_iterations": "Maximale Tool-Aufrufrunden",
-          "scan_interval": "Statusaktualisierung (Sekunden)"
+          "scan_interval": "Statusaktualisierung (Sekunden)",
+          "live_scan_interval": "Live-Progress-Aktualisierung (Sekunden)",
+          "hardware_scan_interval": "Hardware-Aktualisierung (Sekunden)"
         }
       }
     }
