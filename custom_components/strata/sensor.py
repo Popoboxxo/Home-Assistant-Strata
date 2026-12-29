@@ -28,15 +28,31 @@ from .entity import StrataEntity
 
 
 def _machine(data: dict[str, Any], section: str, key: str) -> Any:
-    return ((data["status"].get("machine") or {}).get(section) or {}).get(key)
+    section_data = (data.get("status") or {}).get("machine") or {}
+    if not isinstance(section_data, dict):
+        return None
+    group = section_data.get(section)
+    if not isinstance(group, dict):
+        return None
+    return group.get(key)
 
 
 def _live(data: dict[str, Any], key: str) -> Any:
-    return (data["metrics"].get("live") or {}).get(key)
+    if not isinstance(data, dict):
+        return None
+    metrics = data.get("metrics") or {}
+    if not isinstance(metrics, dict):
+        return None
+    live = metrics.get("live") or {}
+    if not isinstance(live, dict):
+        return None
+    return live.get(key)
 
 
 def _last_request(data: dict[str, Any], key: str) -> Any:
     """Read a field of the most recent request (metrics first, status fallback)."""
+    if not isinstance(data, dict):
+        return None
     metrics = data.get("metrics") or {}
     requests = metrics.get("requests") or []
     lr = requests[0] if (requests and isinstance(requests[0], dict)) else None
@@ -308,4 +324,7 @@ class StrataSensor(StrataEntity, SensorEntity):
 
     @property
     def native_value(self) -> Any:
-        return self.entity_description.value_fn(self.coordinator.data)
+        data = self.coordinator.data
+        if not data:
+            return None
+        return self.entity_description.value_fn(data)

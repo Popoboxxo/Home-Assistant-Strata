@@ -18,7 +18,9 @@ class StrataEntity(CoordinatorEntity[StrataCoordinator]):
         super().__init__(entry.runtime_data.coordinator)
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         status = (
-            self.coordinator.data.get("status", {}) if self.coordinator.data else {}
+            (self.coordinator.data or {}).get("status", {})
+            if self.coordinator.data
+            else {}
         )
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},

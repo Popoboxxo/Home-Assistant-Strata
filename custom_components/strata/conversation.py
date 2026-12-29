@@ -129,7 +129,8 @@ class StrataConversationEntity(
 
         client = self.entry.runtime_data.client
         payload: dict[str, Any] = {
-            "model": self.coordinator.data["status"].get("model") or "strata",
+            "model": ((self.coordinator.data or {}).get("status") or {}).get("model")
+            or "strata",
             "max_tokens": int(options.get(CONF_MAX_TOKENS, DEFAULT_MAX_TOKENS)),
             "temperature": float(options.get(CONF_TEMPERATURE, DEFAULT_TEMPERATURE)),
         }
