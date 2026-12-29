@@ -51,4 +51,7 @@ after Strata was idle can take a while if the model has to be loaded.
   these sums.
 - *Load model* / *Unload model* return an error while a request is running.
 - Sensors use `/v1/status` and `/metrics`. GPU/RAM sensors are empty if Strata has no hardware telemetry.
+- Refresh rates are configurable per group in the integration options: *Status refresh*, *Live progress refresh*
+  (1–60 s) and *Hardware refresh* (2–600 s). When all three are equal (default 10 s) every poll updates every
+  sensor; different values stagger the updates.
 - To change the server address, port, HTTPS setting or API key later, open the integration's menu and choose **Reconfigure**.

@@ -25,12 +25,16 @@ from homeassistant.helpers.selector import (
 from .api import StrataAuthError, StrataClient, StrataConnectionError, StrataError
 from .const import (
     CONF_API_KEY,
+    CONF_HARDWARE_SCAN_INTERVAL,
+    CONF_LIVE_SCAN_INTERVAL,
     CONF_LLM_HASS_API,
     CONF_MAX_TOKENS,
     CONF_MAX_TOOL_ITERATIONS,
     CONF_PROMPT,
     CONF_SCAN_INTERVAL,
     CONF_TEMPERATURE,
+    DEFAULT_HARDWARE_SCAN_INTERVAL,
+    DEFAULT_LIVE_SCAN_INTERVAL,
     DEFAULT_MAX_TOKENS,
     DEFAULT_MAX_TOOL_ITERATIONS,
     DEFAULT_PORT,
@@ -229,5 +233,15 @@ class StrataOptionsFlow(OptionsFlow):
                 CONF_SCAN_INTERVAL,
                 default=opts.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
             ): NumberSelector(NumberSelectorConfig(min=2, max=300, step=1)),
+            vol.Optional(
+                CONF_LIVE_SCAN_INTERVAL,
+                default=opts.get(CONF_LIVE_SCAN_INTERVAL, DEFAULT_LIVE_SCAN_INTERVAL),
+            ): NumberSelector(NumberSelectorConfig(min=1, max=60, step=1)),
+            vol.Optional(
+                CONF_HARDWARE_SCAN_INTERVAL,
+                default=opts.get(
+                    CONF_HARDWARE_SCAN_INTERVAL, DEFAULT_HARDWARE_SCAN_INTERVAL
+                ),
+            ): NumberSelector(NumberSelectorConfig(min=2, max=600, step=1)),
         }
         return self.async_show_form(step_id="init", data_schema=vol.Schema(schema))
