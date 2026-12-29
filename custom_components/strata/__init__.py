@@ -93,6 +93,7 @@ class StrataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._hw_machine: Any = None
         self._hw_hardware: Any = None
         self._hw_hardware_static: Any = None
+        self._last_raw_totals: dict[str, Any] | None = None
 
         poll_interval = min(self._core_interval, self._live_interval, self._hw_interval)
         super().__init__(
@@ -123,6 +124,7 @@ class StrataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # Token totals are accumulated on every poll, regardless of gating.
         totals = metrics.get("totals") if isinstance(metrics, dict) else None
         await self.token_totals.async_add(totals)
+        self._last_raw_totals = totals if isinstance(totals, dict) else None
 
         now = time.monotonic()
         status = status if isinstance(status, dict) else {}
@@ -191,9 +193,7 @@ class StrataCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def async_reset_token_totals(self) -> None:
         """Zero the accumulated token totals and refresh the sensors."""
-        metrics = (self.data or {}).get("metrics")
-        totals = metrics.get("totals") if isinstance(metrics, dict) else None
-        await self.token_totals.async_reset(totals)
+        await self.token_totals.async_reset(self._last_raw_totals)
         await self.async_request_refresh()
 
 
