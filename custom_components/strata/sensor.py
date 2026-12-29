@@ -35,9 +35,52 @@ def _live(data: dict[str, Any], key: str) -> Any:
     return (data["metrics"].get("live") or {}).get(key)
 
 
+def _last_request(data: dict[str, Any], key: str) -> Any:
+    """Read a field of the most recent request (metrics first, status fallback)."""
+    metrics = data.get("metrics") or {}
+    requests = metrics.get("requests") or []
+    lr = requests[0] if (requests and isinstance(requests[0], dict)) else None
+    if lr is not None:
+        if key == "duration_s":
+            prompt_ms = lr.get("prompt_ms")
+            decode_ms = lr.get("decode_ms")
+            if prompt_ms is not None or decode_ms is not None:
+                return round(((prompt_ms or 0) + (decode_ms or 0)) / 1000.0, 3)
+            return lr.get("duration_s")
+        if key == "expert_hit_rate":
+            value = lr.get("hit_rate")
+            return round(value * 100, 1) if isinstance(value, (int, float)) else None
+        value = lr.get(key)
+        if value is not None:
+            return value
+
+    status = data.get("status") or {}
+    last_timings = status.get("last_timings") or {}
+    nemochonk = (status.get("nemochonk") or {}).get("last_request") or {}
+    if key == "prompt_tokens":
+        prompt_n = last_timings.get("prompt_n")
+        cache_n = last_timings.get("cache_n")
+        if prompt_n is not None or cache_n is not None:
+            return (prompt_n or 0) + (cache_n or 0)
+    if key == "output_tokens":
+        return last_timings.get("predicted_n")
+    if key == "reused":
+        return last_timings.get("cache_n")
+    if key == "duration_s":
+        prompt_ms = last_timings.get("prompt_ms")
+        predicted_ms = last_timings.get("predicted_ms")
+        if prompt_ms is not None or predicted_ms is not None:
+            return round(((prompt_ms or 0) + (predicted_ms or 0)) / 1000.0, 3)
+    if key == "expert_hit_rate":
+        value = nemochonk.get("expert_hit_rate")
+        return round(value * 100, 1) if isinstance(value, (int, float)) else None
+    return None
+
+
 @dataclass(frozen=True, kw_only=True)
 class StrataSensorDescription(SensorEntityDescription):
     value_fn: Callable[[dict[str, Any]], Any]
+    enabled_default: bool = True
 
 
 SENSORS: tuple[StrataSensorDescription, ...] = (
@@ -165,6 +208,83 @@ SENSORS: tuple[StrataSensorDescription, ...] = (
         icon="mdi:cached",
         value_fn=lambda d: (d.get("token_totals") or {}).get("cache"),
     ),
+    # --- Last request ---
+    StrataSensorDescription(
+        key="last_request_input_tokens",
+        translation_key="last_request_input_tokens",
+        native_unit_of_measurement="tokens",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: _last_request(d, "prompt_tokens"),
+    ),
+    StrataSensorDescription(
+        key="last_request_output_tokens",
+        translation_key="last_request_output_tokens",
+        native_unit_of_measurement="tokens",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: _last_request(d, "output_tokens"),
+    ),
+    StrataSensorDescription(
+        key="last_request_cache_tokens",
+        translation_key="last_request_cache_tokens",
+        native_unit_of_measurement="tokens",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: _last_request(d, "reused"),
+    ),
+    StrataSensorDescription(
+        key="last_request_duration",
+        translation_key="last_request_duration",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: _last_request(d, "duration_s"),
+    ),
+    StrataSensorDescription(
+        key="last_request_expert_hit_rate",
+        translation_key="last_request_expert_hit_rate",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: _last_request(d, "expert_hit_rate"),
+    ),
+    # --- Live progress (disabled by default) ---
+    StrataSensorDescription(
+        key="live_prompt_read",
+        translation_key="live_prompt_read",
+        native_unit_of_measurement="tokens",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        enabled_default=False,
+        value_fn=lambda d: _live(d, "prompt_read"),
+    ),
+    StrataSensorDescription(
+        key="live_prompt_total",
+        translation_key="live_prompt_total",
+        native_unit_of_measurement="tokens",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        enabled_default=False,
+        value_fn=lambda d: _live(d, "prompt_total"),
+    ),
+    StrataSensorDescription(
+        key="live_generated",
+        translation_key="live_generated",
+        native_unit_of_measurement="tokens",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        enabled_default=False,
+        value_fn=lambda d: _live(d, "generated"),
+    ),
+    StrataSensorDescription(
+        key="live_phase",
+        translation_key="live_phase",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        enabled_default=False,
+        value_fn=lambda d: _live(d, "phase"),
+    ),
 )
 
 
@@ -184,6 +304,7 @@ class StrataSensor(StrataEntity, SensorEntity):
     ) -> None:
         super().__init__(entry, description.key)
         self.entity_description = description
+        self._attr_entity_registry_enabled_default = description.enabled_default
 
     @property
     def native_value(self) -> Any:

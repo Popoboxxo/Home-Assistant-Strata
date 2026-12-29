@@ -12,6 +12,8 @@ runs a large model on your own gaming PC.
 - **Load / unload buttons**: free the GPU for a game with one press (for example from an automation).
 - **Token totals**: input, output and cache tokens accumulated since the integration started counting (persisted
   across Home Assistant and Strata restarts), plus a **Reset token totals** button that zeroes them.
+- **Last request**: input/output/cache tokens, duration and expert cache hit rate of the most recent request.
+- **Live progress** (disabled by default): prompt read/total, generated tokens and phase of the running request.
 
 Everything stays on your network.
 
