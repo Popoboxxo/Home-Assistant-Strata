@@ -129,6 +129,33 @@
       },
       "total_cache_tokens": {
         "name": "Total cache tokens"
+      },
+      "last_request_input_tokens": {
+        "name": "Last request input tokens"
+      },
+      "last_request_output_tokens": {
+        "name": "Last request output tokens"
+      },
+      "last_request_cache_tokens": {
+        "name": "Last request cache tokens"
+      },
+      "last_request_duration": {
+        "name": "Last request duration"
+      },
+      "last_request_expert_hit_rate": {
+        "name": "Last request expert hit rate"
+      },
+      "live_prompt_read": {
+        "name": "Live prompt read"
+      },
+      "live_prompt_total": {
+        "name": "Live prompt total"
+      },
+      "live_generated": {
+        "name": "Live generated tokens"
+      },
+      "live_phase": {
+        "name": "Live phase"
       }
     }
   }
