@@ -31,7 +31,10 @@ class StrataLoaded(StrataEntity, BinarySensorEntity):
 
     @property
     def is_on(self) -> bool:
-        return bool(self.coordinator.data["status"].get("loaded"))
+        data = self.coordinator.data
+        if not data:
+            return False
+        return bool(data.get("status", {}).get("loaded"))
 
 
 class StrataBusy(StrataEntity, BinarySensorEntity):
@@ -46,7 +49,11 @@ class StrataBusy(StrataEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool:
         data = self.coordinator.data
-        live = (data["metrics"].get("live") or {}).get("state")
+        if not data:
+            return False
+        live = (data.get("metrics", {}).get("live") or {}).get("state")
         if live is not None:
             return live in ("reading", "generating")
-        return ((data["status"].get("activity") or {}).get("in_flight") or 0) > 0
+        return (
+            (data.get("status", {}).get("activity") or {}).get("in_flight") or 0
+        ) > 0

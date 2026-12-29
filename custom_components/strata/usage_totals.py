@@ -100,6 +100,10 @@ class TokenTotals:
                 "since": totals.get("since"),
                 **{key: _int(totals.get(field)) for key, field in _FIELDS.items()},
             }
+        else:
+            # No fresh totals available: forget the last baseline so the next
+            # poll is treated as first contact instead of re-adding stale values.
+            self._last = None
         await self._store.async_save({"last": self._last, **self._values})
 
     async def async_remove(self) -> None:
